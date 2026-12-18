@@ -290,15 +290,47 @@
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
     }
 
+        function getCycleKey(dateStr) {
+      if (!dateStr) return getCurrentMonthKey();
+      const parts = dateStr.split('-');
+      let y = parseInt(parts[0], 10);
+      let m = parseInt(parts[1], 10);
+      const d = parseInt(parts[2], 10);
+      if (d >= 21) {
+        m += 1;
+        if (m > 12) { m = 1; y += 1; }
+      }
+      return y + '-' + String(m).padStart(2, '0');
+    }
+
+    function getCycleLabel(cycleKey) {
+      const parts = cycleKey.split('-');
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      const prevM = m === 1 ? 12 : m - 1;
+      return cycleKey + ' (21/' + String(prevM).padStart(2, '0') + ' - 20/' + String(m).padStart(2, '0') + ')';
+    }
+
+    function getCurrentMonthKey() {
+      const d = new Date();
+      let y = d.getFullYear();
+      let m = d.getMonth() + 1;
+      if (d.getDate() >= 21) {
+        m += 1;
+        if (m > 12) { m = 1; y += 1; }
+      }
+      return y + '-' + String(m).padStart(2, '0');
+    }
+
     function populateMonths() {
       const select = document.getElementById('month-filter');
       const months = new Set([getCurrentMonthKey()]);
-      records.forEach(function (r) { if (r.date) months.add(r.date.slice(0, 7)); });
+      records.forEach(function (r) { if (r.date) months.add(getCycleKey(r.date)); });
       const sorted = Array.from(months).sort().reverse();
       const prev = select.value;
       let html = '<option value="all" class="text-black">كل الشهور</option>';
       sorted.forEach(function (m) {
-        html += '<option value="' + m + '" class="text-black">' + m + '</option>';
+        html += '<option value="' + m + '" class="text-black">' + getCycleLabel(m) + '</option>';
       });
       select.innerHTML = html;
       select.value = (sorted.indexOf(prev) !== -1 || prev === 'all') ? prev : getCurrentMonthKey();
@@ -307,13 +339,9 @@
     function getFilteredByMonth() {
       const m = document.getElementById('month-filter').value;
       if (m === 'all') return records;
-      return records.filter(function (r) { return (r.date || '').indexOf(m) === 0; });
+      return records.filter(function (r) { return getCycleKey(r.date) === m; });
     }
-
-    function render() {
-      populateMonths();
-      const list = getFilteredByMonth();
-
+      
       let leaveSum = 0, nightSum = 0, advSum = 0, dedSum = 0;
       list.forEach(function (r) {
         const val = parseFloat(r.value) || 0;
