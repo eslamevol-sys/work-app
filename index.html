@@ -1,569 +1,109 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0a0a0a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>الشغل</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    * { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background-color: #f4f5f7; color: #111827; padding-bottom: 100px; }
-    .hero-mesh {
-      background:
-        radial-gradient(circle at 85% 15%, rgba(22, 163, 74, 0.35) 0%, transparent 45%),
-        radial-gradient(circle at 15% 85%, rgba(220, 38, 38, 0.25) 0%, transparent 45%),
-        linear-gradient(145deg, #09090b 0%, #111827 100%);
-    }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-    .floating-nav {
-      background: rgba(10, 10, 10, 0.94);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
-    }
-    .modal-backdrop { background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<title>الشغل</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<style>*{font-family:Cairo,sans-serif;-webkit-tap-highlight-color:transparent}body{background:#f4f5f7;padding-bottom:90px}.hero{background:linear-gradient(145deg,#09090b,#111827)}.glass{background:#ffffff14;border:1px solid #ffffff24}.nav{background:#0a0a0aee}</style>
 </head>
-<body class="min-h-screen">
-
-  <main id="view-home" class="page-view">
-    <header class="hero-mesh text-white pt-12 pb-8 px-4 rounded-b-[2rem] shadow-lg">
-      <div class="max-w-md mx-auto">
-        <div class="flex items-center justify-between mb-5">
-          <div>
-            <p class="text-xs text-gray-300 font-semibold">مرحباً بك في</p>
-            <h1 class="text-2xl font-extrabold tracking-tight">الشغل</h1>
-          </div>
-          <select id="month-filter" class="bg-white/10 text-white text-sm font-bold px-3 py-2 rounded-xl border border-white/15 outline-none focus:ring-2 focus:ring-green-500">
-          </select>
-        </div>
-
-        <div class="glass-card rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs text-gray-300 font-semibold">صافي المرتب المتوقع</span>
-            <span id="net-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-green-500/20 text-green-300 border border-green-400/30">متوازن</span>
-          </div>
-          <div class="flex items-baseline gap-1.5">
-            <span id="net-amount" class="text-3xl font-extrabold tracking-tight">0</span>
-            <span class="text-sm text-gray-300 font-semibold">ج.م</span>
-          </div>
-          <p class="text-[11px] text-gray-400 mt-1.5">المرتب الأساسي + بدل السهر - السلف - الخصم</p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 mt-4">
-          <button type="button" onclick="openAddModal('night')" class="bg-green-600 hover:bg-green-700 active:scale-95 transition text-white font-bold text-sm py-3 rounded-xl shadow flex items-center justify-center gap-2">
-            <span>🌙</span>
-            <span>إضافة بدل سهر</span>
-          </button>
-          <button type="button" onclick="openAddModal('advance')" class="bg-white hover:bg-gray-100 active:scale-95 transition text-black font-bold text-sm py-3 rounded-xl shadow flex items-center justify-center gap-2">
-            <span>＋</span>
-            <span>حركة جديدة</span>
-          </button>
-        </div>
+<body>
+<div id="v-home" class="pg">
+  <header class="hero text-white pt-10 pb-6 px-4 rounded-b-3xl shadow">
+    <div class="max-w-md mx-auto">
+      <div class="flex justify-between items-center mb-4">
+        <div><p class="text-xs text-gray-300">مرحباً بك في</p><h1 class="text-2xl font-extrabold">الشغل</h1></div>
+        <select id="mf" onchange="render()" class="bg-white/15 text-white text-xs font-bold px-2.5 py-2 rounded-xl border border-white/20 outline-none"></select>
       </div>
-    </header>
-
-    <section class="max-w-md mx-auto px-4 mt-5">
-      <div class="bg-white rounded-3xl shadow-sm border border-gray-100 divide-y divide-gray-100 overflow-hidden">
-        <button type="button" onclick="switchTab('settings')" class="w-full flex items-center justify-between p-4 hover:bg-gray-50 active:bg-gray-100 transition text-right">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-full bg-black text-white flex items-center justify-center text-xl shadow-sm shrink-0">💰</div>
-            <div>
-              <p class="text-sm font-extrabold text-gray-900">المرتب الأساسي</p>
-              <p class="text-xs text-gray-500">اضغط للتعديل في الإعدادات</p>
-            </div>
-          </div>
-          <div class="text-left">
-            <span id="sum-salary" class="text-lg font-extrabold text-black">0</span>
-            <span class="text-xs text-gray-500 block font-semibold">ج.م</span>
-          </div>
-        </button>
-
-        <button type="button" onclick="openAddModal('leave')" class="w-full flex items-center justify-between p-4 hover:bg-gray-50 active:bg-gray-100 transition text-right">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-xl shrink-0">🏖️</div>
-            <div>
-              <p class="text-sm font-extrabold text-gray-900">الإجازات والغياب</p>
-              <p class="text-xs text-gray-500">اضغط لإضافة إجازة جديدة</p>
-            </div>
-          </div>
-          <div class="text-left">
-            <span id="sum-leave" class="text-lg font-extrabold text-green-700">0</span>
-            <span class="text-xs text-gray-500 block font-semibold">يوم</span>
-          </div>
-        </button>
-
-        <button type="button" onclick="openAddModal('night')" class="w-full flex items-center justify-between p-4 hover:bg-gray-50 active:bg-gray-100 transition text-right">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-full bg-green-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">🌙</div>
-            <div>
-              <p class="text-sm font-extrabold text-gray-900">بدل السهر (إضافي)</p>
-              <p class="text-xs text-gray-500">اضغط لإضافة مبلغ إضافي</p>
-            </div>
-          </div>
-          <div class="text-left">
-            <span id="sum-night" class="text-lg font-extrabold text-green-600">0</span>
-            <span class="text-xs text-gray-500 block font-semibold">ج.م</span>
-          </div>
-        </button>
-
-        <button type="button" onclick="openAddModal('advance')" class="w-full flex items-center justify-between p-4 hover:bg-gray-50 active:bg-gray-100 transition text-right">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-xl shrink-0">💸</div>
-            <div>
-              <p class="text-sm font-extrabold text-gray-900">السلف</p>
-              <p class="text-xs text-gray-500">اضغط لإضافة سلفة</p>
-            </div>
-          </div>
-          <div class="text-left">
-            <span id="sum-advance" class="text-lg font-extrabold text-red-600">0</span>
-            <span class="text-xs text-gray-500 block font-semibold">ج.م</span>
-          </div>
-        </button>
-
-        <button type="button" onclick="openAddModal('deduction')" class="w-full flex items-center justify-between p-4 hover:bg-gray-50 active:bg-gray-100 transition text-right">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-full bg-red-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">⚠️</div>
-            <div>
-              <p class="text-sm font-extrabold text-gray-900">الخصومات</p>
-              <p class="text-xs text-gray-500">اضغط لإضافة خصم</p>
-            </div>
-          </div>
-          <div class="text-left">
-            <span id="sum-deduction" class="text-lg font-extrabold text-red-600">0</span>
-            <span class="text-xs text-gray-500 block font-semibold">ج.م</span>
-          </div>
-        </button>
+      <div class="glass rounded-2xl p-4">
+        <div class="flex justify-between text-xs text-gray-300 mb-1"><span>صافي المرتب المتوقع</span><span id="badge" class="px-2 py-0.5 rounded-full font-bold bg-white/15">متوازن</span></div>
+        <div class="text-3xl font-extrabold"><span id="net">0</span> <span class="text-sm text-gray-300">ج.م</span></div>
       </div>
-
-      <div class="mt-6">
-        <div class="flex items-center justify-between mb-3 px-1">
-          <h2 class="text-base font-extrabold text-gray-900">آخر الحركات</h2>
-          <button type="button" onclick="switchTab('history')" class="text-xs font-bold text-green-700 hover:underline">عرض الكل</button>
-        </div>
-        <div id="recent-list" class="space-y-2.5"></div>
-      </div>
-    </section>
-  </main>
-
-  <main id="view-history" class="page-view hidden max-w-md mx-auto px-4 pt-12">
-    <div class="flex items-center justify-between mb-4">
-      <h1 class="text-2xl font-extrabold text-gray-900">السجل الكامل</h1>
-      <button type="button" onclick="exportCSV()" class="bg-black text-white text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-gray-800 active:scale-95 transition">تصدير CSV</button>
-    </div>
-
-    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
-      <button type="button" data-filter="all" class="filter-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold bg-black text-white">الكل</button>
-      <button type="button" data-filter="leave" class="filter-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold bg-white text-gray-700 border border-gray-200">إجازات</button>
-      <button type="button" data-filter="night" class="filter-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold bg-white text-gray-700 border border-gray-200">بدل سهر</button>
-      <button type="button" data-filter="advance" class="filter-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold bg-white text-gray-700 border border-gray-200">سلف</button>
-      <button type="button" data-filter="deduction" class="filter-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold bg-white text-gray-700 border border-gray-200">خصم</button>
-    </div>
-
-    <div id="full-list" class="space-y-2.5"></div>
-  </main>
-
-  <main id="view-settings" class="page-view hidden max-w-md mx-auto px-4 pt-12">
-    <h1 class="text-2xl font-extrabold text-gray-900 mb-5">الإعدادات</h1>
-
-    <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 mb-4">
-      <label class="block text-sm font-extrabold text-gray-900 mb-1">المرتب الأساسي (ج.م)</label>
-      <p class="text-xs text-gray-500 mb-3">يُحفظ تلقائياً على جهازك ويُحسب منه صافي المرتب المتوقع.</p>
-      <div class="flex gap-2">
-        <input id="salary-input" type="number" min="0" step="any" placeholder="مثال: 6000" class="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-base font-bold outline-none focus:border-green-600" />
-        <button type="button" onclick="saveSalary()" class="bg-green-600 hover:bg-green-700 active:scale-95 transition text-white font-bold px-5 rounded-xl">حفظ</button>
+      <div class="grid grid-cols-2 gap-2.5 mt-3">
+        <button onclick="openM('night')" class="bg-green-600 text-white font-bold text-sm py-2.5 rounded-xl">🌙 بدل سهر</button>
+        <button onclick="openM('advance')" class="bg-white text-black font-bold text-sm py-2.5 rounded-xl">＋ حركة جديدة</button>
       </div>
     </div>
-
-    <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-3">
-      <h2 class="text-sm font-extrabold text-gray-900">إدارة البيانات</h2>
-      <button type="button" onclick="exportCSV()" class="w-full bg-black text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition">تصدير السجل إلى Excel (CSV)</button>
-      <button type="button" onclick="clearAllData()" class="w-full bg-red-50 text-red-600 border border-red-200 font-bold py-3 rounded-xl text-sm active:scale-95 transition">مسح جميع الحركات</button>
+  </header>
+  <div class="max-w-md mx-auto px-4 mt-4 space-y-3">
+    <div class="bg-white rounded-3xl shadow-sm divide-y overflow-hidden">
+      <button onclick="tab('set')" class="w-full flex justify-between items-center p-3.5 text-right"><div class="flex items-center gap-3"><span class="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center">💰</span><div><p class="text-sm font-extrabold">المرتب الأساسي</p><p class="text-[11px] text-gray-500">اضغط للتعديل</p></div></div><b id="s-sal" class="text-base">0</b></button>
+      <button onclick="openM('leave')" class="w-full flex justify-between items-center p-3.5 text-right"><div class="flex items-center gap-3"><span class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">🏖️</span><div><p class="text-sm font-extrabold">الإجازات</p><p class="text-[11px] text-gray-500">أيام</p></div></div><b id="s-lv" class="text-base text-green-700">0</b></button>
+      <button onclick="openM('night')" class="w-full flex justify-between items-center p-3.5 text-right"><div class="flex items-center gap-3"><span class="w-10 h-10 rounded-full bg-green-600 text-white flex items-center justify-center">🌙</span><div><p class="text-sm font-extrabold">بدل السهر</p><p class="text-[11px] text-gray-500">ج.م</p></div></div><b id="s-ng" class="text-base text-green-600">0</b></button>
+      <button onclick="openM('advance')" class="w-full flex justify-between items-center p-3.5 text-right"><div class="flex items-center gap-3"><span class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">💸</span><div><p class="text-sm font-extrabold">السلف</p><p class="text-[11px] text-gray-500">ج.م</p></div></div><b id="s-ad" class="text-base text-red-600">0</b></button>
+      <button onclick="openM('deduction')" class="w-full flex justify-between items-center p-3.5 text-right"><div class="flex items-center gap-3"><span class="w-10 h-10 rounded-full bg-red-600 text-white flex items-center justify-center">⚠️</span><div><p class="text-sm font-extrabold">الخصومات</p><p class="text-[11px] text-gray-500">ج.م</p></div></div><b id="s-dd" class="text-base text-red-600">0</b></button>
     </div>
-  </main>
-
-  <nav class="fixed bottom-4 left-4 right-4 max-w-md mx-auto floating-nav rounded-2xl p-2 flex items-center justify-around z-30">
-    <button type="button" data-tab="home" onclick="switchTab('home')" class="nav-btn flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-green-400">
-      <span class="text-lg">🏠</span>
-      <span class="text-[11px] font-bold">الرئيسية</span>
-    </button>
-    <button type="button" onclick="openAddModal('leave')" class="w-12 h-12 -mt-6 rounded-full bg-green-600 text-white text-2xl font-bold shadow-lg border-4 border-black flex items-center justify-center active:scale-95 transition">＋</button>
-    <button type="button" data-tab="history" onclick="switchTab('history')" class="nav-btn flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-gray-400">
-      <span class="text-lg">📋</span>
-      <span class="text-[11px] font-bold">السجل</span>
-    </button>
-    <button type="button" data-tab="settings" onclick="switchTab('settings')" class="nav-btn flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-gray-400">
-      <span class="text-lg">⚙️</span>
-      <span class="text-[11px] font-bold">الإعدادات</span>
-    </button>
-  </nav>
-
-  <div id="add-modal" class="fixed inset-0 modal-backdrop hidden items-end sm:items-center justify-center z-50">
-    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h2 id="modal-title" class="text-lg font-extrabold text-gray-900">إضافة حركة جديدة</h2>
-        <button type="button" onclick="closeAddModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold">✕</button>
-      </div>
-
-      <form id="record-form" class="space-y-3.5">
-        <input type="hidden" id="edit-id" value="" />
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1.5">نوع الحركة</label>
-          <select id="rec-type" onchange="toggleFormFields()" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 text-sm font-bold outline-none focus:border-green-600">
-            <option value="leave">إجازة 🏖️</option>
-            <option value="night">بدل سهر (إضافي) 🌙</option>
-            <option value="advance">سلفة 💸</option>
-            <option value="deduction">خصم ⚠️</option>
-          </select>
-        </div>
-
-        <div id="leave-subtype-group">
-          <label class="block text-xs font-bold text-gray-700 mb-1.5">نوع الإجازة</label>
-          <select id="rec-subtype" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 text-sm font-bold outline-none focus:border-green-600">
-            <option value="إجازة أسبوعية">إجازة أسبوعية</option>
-            <option value="إجازة سنوية">إجازة سنوية</option>
-            <option value="إجازة بدل">إجازة بدل</option>
-            <option value="غياب">غياب</option>
-            <option value="إجازة مرضي">إجازة مرضي</option>
-          </select>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label id="value-label" class="block text-xs font-bold text-gray-700 mb-1.5">عدد الأيام</label>
-            <input id="rec-value" type="number" min="0.5" step="any" required placeholder="1" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 text-sm font-bold outline-none focus:border-green-600" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1.5">التاريخ</label>
-            <input id="rec-date" type="date" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 text-sm font-bold outline-none focus:border-green-600" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1.5">ملاحظة (اختياري)</label>
-          <input id="rec-note" type="text" placeholder="اكتب أي تفاصيل..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 text-sm outline-none focus:border-green-600" />
-        </div>
-
-        <button type="submit" class="w-full bg-black hover:bg-gray-900 active:scale-95 transition text-white font-extrabold py-3.5 rounded-xl text-sm shadow">حفظ</button>
-      </form>
-    </div>
+    <div class="flex justify-between items-center px-1"><h2 class="font-extrabold">آخر الحركات</h2><button onclick="tab('hist')" class="text-xs font-bold text-green-700">عرض الكل</button></div>
+    <div id="rlist" class="space-y-2"></div>
   </div>
-    <script>
-    const STORAGE_KEY = 'work_tracker_records_v2';
-    const SALARY_KEY = 'work_tracker_salary_v1';
+</div>
 
-    let records = [];
-    let baseSalary = 0;
-    try {
-      records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      baseSalary = parseFloat(localStorage.getItem(SALARY_KEY) || '0') || 0;
-    } catch (e) {
-      records = [];
-      baseSalary = 0;
-    }
-    let activeHistoryFilter = 'all';
+<div id="v-hist" class="pg hidden max-w-md mx-auto px-4 pt-10">
+  <div class="flex justify-between items-center mb-3"><h1 class="text-xl font-extrabold">السجل الكامل</h1><button onclick="expCSV()" class="bg-black text-white text-xs font-bold px-3 py-2 rounded-xl">CSV</button></div>
+  <div id="flist" class="space-y-2"></div>
+</div>
 
-    const typeMeta = {
-      leave: { label: 'إجازة', icon: '🏖️', unit: 'يوم', color: 'text-green-700', bg: 'bg-green-100', sign: '' },
-      night: { label: 'بدل سهر', icon: '🌙', unit: 'ج.م', color: 'text-green-600', bg: 'bg-green-100', sign: '+' },
-      advance: { label: 'سلفة', icon: '💸', unit: 'ج.م', color: 'text-red-600', bg: 'bg-red-100', sign: '-' },
-      deduction: { label: 'خصم', icon: '⚠️', unit: 'ج.م', color: 'text-red-600', bg: 'bg-red-100', sign: '-' }
-    };
+<div id="v-set" class="pg hidden max-w-md mx-auto px-4 pt-10 space-y-3">
+  <h1 class="text-xl font-extrabold">الإعدادات</h1>
+  <div class="bg-white rounded-2xl p-4 shadow-sm">
+    <label class="text-sm font-extrabold block mb-2">المرتب الأساسي (ج.م)</label>
+    <div class="flex gap-2"><input id="sal-in" type="number" class="flex-1 bg-gray-50 border rounded-xl px-3 py-2.5 font-bold"><button onclick="saveSal()" class="bg-green-600 text-white font-bold px-4 rounded-xl">حفظ</button></div>
+  </div>
+  <button onclick="clrAll()" class="w-full bg-red-50 text-red-600 border border-red-200 font-bold py-3 rounded-xl text-sm">مسح جميع الحركات</button>
+</div>
 
-    function formatNum(n) {
-      return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
-    }
+<nav class="fixed bottom-3 left-3 right-3 max-w-md mx-auto nav rounded-2xl p-1.5 flex justify-around z-30">
+  <button onclick="tab('home')" id="nb-home" class="nb flex-1 py-1.5 text-green-400 text-xs font-bold">🏠<br>الرئيسية</button>
+  <button onclick="openM('leave')" class="w-11 h-11 -mt-5 rounded-full bg-green-600 text-white text-2xl font-bold border-4 border-black flex items-center justify-center">＋</button>
+  <button onclick="tab('hist')" id="nb-hist" class="nb flex-1 py-1.5 text-gray-400 text-xs font-bold">📋<br>السجل</button>
+  <button onclick="tab('set')" id="nb-set" class="nb flex-1 py-1.5 text-gray-400 text-xs font-bold">⚙️<br>الإعدادات</button>
+</nav>
 
-    function getCycleKey(dateStr) {
-      if (!dateStr) return getCurrentMonthKey();
-      const parts = dateStr.split('-');
-      let y = parseInt(parts[0], 10);
-      let m = parseInt(parts[1], 10);
-      const d = parseInt(parts[2], 10);
-      if (d >= 21) {
-        m += 1;
-        if (m > 12) { m = 1; y += 1; }
-      }
-      return y + '-' + String(m).padStart(2, '0');
-    }
+<div id="modal" class="fixed inset-0 bg-black/60 hidden items-end justify-center z-50">
+  <form id="frm" class="bg-white w-full max-w-md rounded-t-3xl p-4 space-y-3">
+    <div class="flex justify-between items-center"><h2 id="mt" class="font-extrabold text-lg">إضافة حركة</h2><button type="button" onclick="closeM()" class="w-8 h-8 rounded-full bg-gray-100 font-bold">✕</button></div>
+    <input type="hidden" id="eid">
+    <select id="rt" onchange="togF()" class="w-full bg-gray-50 border rounded-xl p-2.5 font-bold text-sm"><option value="leave">إجازة</option><option value="night">بدل سهر</option><option value="advance">سلفة</option><option value="deduction">خصم</option></select>
+    <select id="rst" class="w-full bg-gray-50 border rounded-xl p-2.5 font-bold text-sm"><option>إجازة أسبوعية</option><option>إجازة سنوية</option><option>إجازة بدل</option><option>غياب</option><option>إجازة مرضي</option></select>
+    <div class="grid grid-cols-2 gap-2"><input id="rv" type="number" step="any" required placeholder="القيمة / الأيام" class="bg-gray-50 border rounded-xl p-2.5 font-bold text-sm"><input id="rd" type="date" required class="bg-gray-50 border rounded-xl p-2.5 font-bold text-sm"></div>
+    <input id="rn" placeholder="ملاحظة (اختياري)" class="w-full bg-gray-50 border rounded-xl p-2.5 text-sm">
+    <button type="submit" class="w-full bg-black text-white font-extrabold py-3 rounded-xl">حفظ</button>
+  </form>
+</div>
 
-    function getCycleLabel(cycleKey) {
-      const parts = cycleKey.split('-');
-      const m = parseInt(parts[1], 10);
-      const prevM = m === 1 ? 12 : m - 1;
-      return cycleKey + ' (21/' + String(prevM).padStart(2, '0') + ' - 20/' + String(m).padStart(2, '0') + ')';
-    }
-
-    function getCurrentMonthKey() {
-      const d = new Date``[span_0](start_span)[span_0](end_span)
-
-عشان تكمله ويشتغل معاك من غير ما يتقطع تاني، اعمل الخطوتين دول:
-
-1. افتح **`index.html`** ← **`Edit in place`**، وانزل لآخر الملف خالص وامسح آخر سطرين دول بس (`function getCurrentMonthKey() {` و `const d = new Date`)[span_1](start_span)[span_1](end_span).
-2. الصق التكملة دي مكانهم مباشرةً، وبعدها اضغط **`Commit changes`**:
-
-```javascript
-    function getCurrentMonthKey() {
-      const d = new Date();
-      let y = d.getFullYear();
-      let m = d.getMonth() + 1;
-      if (d.getDate() >= 21) {
-        m += 1;
-        if (m > 12) { m = 1; y += 1; }
-      }
-      return y + '-' + String(m).padStart(2, '0');
-    }
-
-    function populateMonths() {
-      const select = document.getElementById('month-filter');
-      const months = new Set([getCurrentMonthKey()]);
-      records.forEach(function (r) { if (r.date) months.add(getCycleKey(r.date)); });
-      const sorted = Array.from(months).sort().reverse();
-      const prev = select.value;
-      let html = '<option value="all" class="text-black">كل الشهور</option>';
-      sorted.forEach(function (m) {
-        html += '<option value="' + m + '" class="text-black">' + getCycleLabel(m) + '</option>';
-      });
-      select.innerHTML = html;
-      select.value = (sorted.indexOf(prev) !== -1 || prev === 'all') ? prev : getCurrentMonthKey();
-    }
-
-    function getFilteredByMonth() {
-      const m = document.getElementById('month-filter').value;
-      if (m === 'all') return records;
-      return records.filter(function (r) { return getCycleKey(r.date) === m; });
-    }
-
-    function render() {
-      populateMonths();
-      const list = getFilteredByMonth();
-
-      let leaveSum = 0, nightSum = 0, advSum = 0, dedSum = 0;
-      list.forEach(function (r) {
-        const val = parseFloat(r.value) || 0;
-        if (r.type === 'leave') leaveSum += val;
-        if (r.type === 'night') nightSum += val;
-        if (r.type === 'advance') advSum += val;
-        if (r.type === 'deduction') dedSum += val;
-      });
-
-      const netSalary = baseSalary + nightSum - advSum - dedSum;
-
-      document.getElementById('sum-salary').textContent = formatNum(baseSalary);
-      document.getElementById('sum-leave').textContent = formatNum(leaveSum);
-      document.getElementById('sum-night').textContent = formatNum(nightSum);
-      document.getElementById('sum-advance').textContent = formatNum(advSum);
-      document.getElementById('sum-deduction').textContent = formatNum(dedSum);
-      document.getElementById('net-amount').textContent = formatNum(netSalary);
-
-      const badge = document.getElementById('net-badge');
-      const diff = nightSum - advSum - dedSum;
-      if (diff > 0) {
-        badge.textContent = 'لك زيادة +' + formatNum(diff);
-        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-green-500/20 text-green-300 border border-green-400/30';
-      } else if (diff < 0) {
-        badge.textContent = 'مخصوم ' + formatNum(diff);
-        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-400/30';
-      } else {
-        badge.textContent = 'متوازن';
-        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-gray-200 border border-white/20';
-      }
-
-      const sorted = list.slice().sort(function (a, b) {
-        return (b.date || '').localeCompare(a.date || '') || b.id - a.id;
-      });
-      renderList('recent-list', sorted.slice(0, 4));
-
-      const historyFiltered = activeHistoryFilter === 'all'
-        ? sorted
-        : sorted.filter(function (r) { return r.type === activeHistoryFilter; });
-      renderList('full-list', historyFiltered);
-
-      document.getElementById('salary-input').value = baseSalary || '';
-    }
-
-    function renderList(containerId, items) {
-      const el = document.getElementById(containerId);
-      if (!items.length) {
-        el.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-gray-400 text-sm border border-gray-100">لا توجد حركات مسجلة</div>';
-        return;
-      }
-      el.innerHTML = items.map(function (r) {
-        const meta = typeMeta[r.type] || typeMeta.leave;
-        const title = (r.type === 'leave' && r.subtype) ? r.subtype : meta.label;
-        const noteText = r.note ? ' • ' + r.note : '';
-        return '<div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 flex items-center justify-between gap-2">' +
-          '<div class="flex items-center gap-3 min-w-0">' +
-            '<div class="w-10 h-10 rounded-full ' + meta.bg + ' flex items-center justify-center text-lg shrink-0">' + meta.icon + '</div>' +
-            '<div class="min-w-0">' +
-              '<p class="text-sm font-extrabold text-gray-900 truncate">' + title + '</p>' +
-              '<p class="text-[11px] text-gray-500 truncate">' + (r.date || '') + noteText + '</p>' +
-            '</div>' +
-          '</div>' +
-          '<div class="flex items-center gap-1.5 shrink-0">' +
-            '<span class="text-sm font-extrabold ' + meta.color + ' ml-1">' + meta.sign + formatNum(r.value) + ' <span class="text-[11px]">' + meta.unit + '</span></span>' +
-            '<button type="button" onclick="editRecord(' + r.id + ')" class="w-7 h-7 rounded-full bg-gray-100 text-gray-600 hover:bg-green-50 hover:text-green-700 text-xs font-bold">✏️</button>' +
-            '<button type="button" onclick="deleteRecord(' + r.id + ')" class="w-7 h-7 rounded-full bg-gray-100 text-gray-400 hover:bg-red-50 hover:text-red-600 text-xs font-bold">✕</button>' +
-          '</div>' +
-        '</div>';
-      }).join('');
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll('.page-view').forEach(function (v) { v.classList.add('hidden'); });
-      document.getElementById('view-' + tab).classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach(function (btn) {
-        if (btn.dataset.tab === tab) {
-          btn.classList.add('text-green-400');
-          btn.classList.remove('text-gray-400');
-        } else {
-          btn.classList.remove('text-green-400');
-          btn.classList.add('text-gray-400');
-        }
-      });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function openAddModal(defaultType) {
-      document.getElementById('edit-id').value = '';
-      document.getElementById('modal-title').textContent = 'إضافة حركة جديدة';
-      document.getElementById('rec-type').value = defaultType || 'leave';
-      document.getElementById('rec-date').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('rec-value').value = '';
-      document.getElementById('rec-note').value = '';
-      toggleFormFields();
-      const modal = document.getElementById('add-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function editRecord(id) {
-      const r = records.find(function (item) { return item.id === id; });
-      if (!r) return;
-      document.getElementById('edit-id').value = String(r.id);
-      document.getElementById('modal-title').textContent = 'تعديل الحركة';
-      document.getElementById('rec-type').value = r.type;
-      document.getElementById('rec-subtype').value = r.subtype || 'إجازة أسبوعية';
-      document.getElementById('rec-date').value = r.date || new Date().toISOString().slice(0, 10);
-      document.getElementById('rec-value').value = r.value;
-      document.getElementById('rec-note').value = r.note || '';
-      toggleFormFields();
-      const modal = document.getElementById('add-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeAddModal() {
-      const modal = document.getElementById('add-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function toggleFormFields() {
-      const type = document.getElementById('rec-type').value;
-      const subtypeGroup = document.getElementById('leave-subtype-group');
-      const valueLabel = document.getElementById('value-label');
-      if (type === 'leave') {
-        subtypeGroup.classList.remove('hidden');
-        valueLabel.textContent = 'عدد الأيام';
-      } else {
-        subtypeGroup.classList.add('hidden');
-        valueLabel.textContent = 'المبلغ (ج.م)';
-      }
-    }
-
-    document.getElementById('record-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const editId = document.getElementById('edit-id').value;
-      const type = document.getElementById('rec-type').value;
-      const data = {
-        id: editId ? Number(editId) : Date.now(),
-        type: type,
-        subtype: type === 'leave' ? document.getElementById('rec-subtype').value : '',
-        value: parseFloat(document.getElementById('rec-value').value) || 0,
-        date: document.getElementById('rec-date').value,
-        note: document.getElementById('rec-note').value.trim()
-      };
-      if (editId) {
-        const idx = records.findIndex(function (item) { return item.id === Number(editId); });
-        if (idx !== -1) records[idx] = data;
-      } else {
-        records.push(data);
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-      closeAddModal();
-      render();
-    });
-
-    function deleteRecord(id) {
-      if (!confirm('متأكد من حذف هذه الحركة؟')) return;
-      records = records.filter(function (r) { return r.id !== id; });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-      render();
-    }
-
-    function saveSalary() {
-      baseSalary = parseFloat(document.getElementById('salary-input').value) || 0;
-      localStorage.setItem(SALARY_KEY, String(baseSalary));
-      render();
-      alert('تم حفظ المرتب الأساسي بنجاح');
-    }
-
-    function clearAllData() {
-      if (!confirm('تحذير: سيتم مسح جميع الحركات المسجلة نهائياً. هل أنت متأكد؟')) return;
-      records = [];
-      localStorage.setItem(STORAGE_KEY, '[]');
-      render();
-    }
-
-    function exportCSV() {
-      if (!records.length) {
-        alert('لا توجد بيانات لتصديرها');
-        return;
-      }
-      const header = ['التاريخ', 'النوع', 'التفاصيل', 'القيمة', 'الوحدة', 'ملاحظة'];
-      const rows = records.map(function (r) {
-        const meta = typeMeta[r.type] || typeMeta.leave;
-        const safeNote = (r.note || '').replace(/"/g, '""');
-        return [r.date, meta.label, r.subtype || '-', r.value, meta.unit, '"' + safeNote + '"'].join(',');
-      });
-      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'work-tracker-' + new Date().toISOString().slice(0, 10) + '.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    document.getElementById('month-filter').addEventListener('change', render);
-    document.querySelectorAll('.filter-chip').forEach(function (chip) {
-      chip.addEventListener('click', function () {
-        activeHistoryFilter = chip.dataset.filter;
-        document.querySelectorAll('.filter-chip').forEach(function (c) {
-          c.classList.remove('bg-black', 'text-white');
-          c.classList.add('bg-white', 'text-gray-700', 'border', 'border-gray-200');
-        });
-        chip.classList.add('bg-black', 'text-white');
-        chip.classList.remove('bg-white', 'text-gray-700', 'border', 'border-gray-200');
-        render();
-      });
-    });
-
-    render();
-  </script>
+<script>
+let R=[],S=0;try{R=JSON.parse(localStorage.wt_r||'[]');S=+localStorage.wt_s||0}catch(e){}
+const M={leave:['إجازة','🏖️','يوم','text-green-700',''],night:['بدل سهر','🌙','ج.م','text-green-600','+'],advance:['سلفة','💸','ج.م','text-red-600','-'],deduction:['خصم','⚠️','ج.م','text-red-600','-']};
+const $=id=>document.getElementById(id),fmt=n=>(+n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+function cKey(ds){const d=ds?new Date(ds+'T12:00:00'):new Date();let y=d.getFullYear(),m=d.getMonth()+1;if(d.getDate()>=21){m++;if(m>12){m=1;y++}}return y+'-'+String(m).padStart(2,'0')}
+function cLbl(k){const m=+k.split('-')[1],pm=m==1?12:m-1;return k+' (21/'+String(pm).padStart(2,'0')+' - 20/'+String(m).padStart(2,'0')+')'}
+function render(){
+  const mf=$('mf'),pv=mf.value,ks=new Set([cKey()]);R.forEach(r=>r.d&&ks.add(cKey(r.d)));
+  const sr=[...ks].sort().reverse();
+  mf.innerHTML='<option value="all" class="text-black">كل الشهور</option>'+sr.map(k=>`<option value="${k}" class="text-black">${cLbl(k)}</option>`).join('');
+  mf.value=(sr.includes(pv)||pv=='all')?pv:cKey();
+  const L=mf.value=='all'?R:R.filter(r=>cKey(r.d)==mf.value);
+  let lv=0,ng=0,ad=0,dd=0;L.forEach(r=>{const v=+r.v||0;if(r.t=='leave')lv+=v;if(r.t=='night')ng+=v;if(r.t=='advance')ad+=v;if(r.t=='deduction')dd+=v});
+  $('s-sal').textContent=fmt(S);$('s-lv').textContent=fmt(lv);$('s-ng').textContent=fmt(ng);$('s-ad').textContent=fmt(ad);$('s-dd').textContent=fmt(dd);
+  $('net').textContent=fmt(S+ng-ad-dd);$('sal-in').value=S||'';
+  const df=ng-ad-dd;$('badge').textContent=df>0?'زيادة +'+fmt(df):df<0?'مخصوم '+fmt(df):'متوازن';
+  const st=L.slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')||b.id-a.id);
+  const draw=a=>a.length?a.map(r=>{const m=M[r.t]||M.leave;return `<div class="bg-white rounded-2xl p-3 shadow-sm flex justify-between items-center"><div class="flex items-center gap-2.5"><span class="text-xl">${m[1]}</span><div><p class="text-sm font-extrabold">${r.t=='leave'&&r.st?r.st:m[0]}</p><p class="text-[11px] text-gray-500">${r.d}${r.n?' • '+r.n:''}</p></div></div><div class="flex items-center gap-1.5"><b class="text-sm ${m[3]}">${m[4]+fmt(r.v)} ${m[2]}</b><button onclick="editR(${r.id})" class="w-7 h-7 rounded-full bg-gray-100 text-xs">✏️</button><button onclick="delR(${r.id})" class="w-7 h-7 rounded-full bg-gray-100 text-xs">✕</button></div></div>`}).join(''):'<p class="text-center text-gray-400 text-sm py-4">لا توجد حركات</p>';
+  $('rlist').innerHTML=draw(st.slice(0,4));$('flist').innerHTML=draw(st);
+}
+function tab(t){document.querySelectorAll('.pg').forEach(e=>e.classList.add('hidden'));$('v-'+t).classList.remove('hidden');document.querySelectorAll('.nb').forEach(e=>e.className='nb flex-1 py-1.5 text-xs font-bold '+(e.id=='nb-'+t?'text-green-400':'text-gray-400'))}
+function openM(t){$('eid').value='';$('mt').textContent='إضافة حركة';$('rt').value=t||'leave';$('rd').value=new Date().toISOString().slice(0,10);$('rv').value='';$('rn').value='';togF();$('modal').classList.replace('hidden','flex')}
+function editR(id){const r=R.find(x=>x.id==id);if(!r)return;$('eid').value=r.id;$('mt').textContent='تعديل حركة';$('rt').value=r.t;$('rst').value=r.st||'إجازة أسبوعية';$('rd').value=r.d;$('rv').value=r.v;$('rn').value=r.n||'';togF();$('modal').classList.replace('hidden','flex')}
+function closeM(){$('modal').classList.replace('flex','hidden')}
+function togF(){$('rst').style.display=$('rt').value=='leave'?'block':'none'}
+$('frm').onsubmit=e=>{e.preventDefault();const id=$('eid').value,t=$('rt').value,o={id:id?+id:Date.now(),t,st:t=='leave'?$('rst').value:'',v:+$('rv').value||0,d:$('rd').value,n:$('rn').value.trim()};if(id){const i=R.findIndex(x=>x.id==+id);if(i>-1)R[i]=o}else R.push(o);localStorage.wt_r=JSON.stringify(R);closeM();render()};
+function delR(id){if(confirm('حذف هذه الحركة؟')){R=R.filter(x=>x.id!=id);localStorage.wt_r=JSON.stringify(R);render()}}
+function saveSal(){S=+$('sal-in').value||0;localStorage.wt_s=S;render();alert('تم الحفظ')}
+function clrAll(){if(confirm('مسح جميع الحركات؟')){R=[];localStorage.wt_r='[]';render()}}
+function expCSV(){if(!R.length)return alert('لا توجد بيانات');const b=new Blob(['\uFEFFالتاريخ,النوع,القيمة,ملاحظة\n'+R.map(r=>[r.d,M[r.t][0],r.v,'"'+(r.n||'')+'"'].join(',')).join('\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='work.csv';a.click()}
+render();
+</script>
 </body>
 </html>
-      
