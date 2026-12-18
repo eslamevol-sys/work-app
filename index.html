@@ -367,4 +367,183 @@
 
       const historyFiltered = activeHistoryFilter === 'all'
         ? sorted
-        : sorted.filter(function (r) { return 
+        : sorted.filter(function (r) { return         : sorted.filter(function (r) { return r.type === activeHistoryFilter; });
+      renderList('full-list', historyFiltered);
+
+      document.getElementById('salary-input').value = baseSalary || '';
+    }
+
+    function renderList(containerId, items) {
+      const el = document.getElementById(containerId);
+      if (!items.length) {
+        el.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-gray-400 text-sm border border-gray-100">لا توجد حركات مسجلة</div>';
+        return;
+      }
+      el.innerHTML = items.map(function (r) {
+        const meta = typeMeta[r.type] || typeMeta.leave;
+        const title = (r.type === 'leave' && r.subtype) ? r.subtype : meta.label;
+        const noteText = r.note ? ' • ' + r.note : '';
+        return '<div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 flex items-center justify-between gap-2">' +
+          '<div class="flex items-center gap-3 min-w-0">' +
+            '<div class="w-10 h-10 rounded-full ' + meta.bg + ' flex items-center justify-center text-lg shrink-0">' + meta.icon + '</div>' +
+            '<div class="min-w-0">' +
+              '<p class="text-sm font-extrabold text-gray-900 truncate">' + title + '</p>' +
+              '<p class="text-[11px] text-gray-500 truncate">' + (r.date || '') + noteText + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+            '<span class="text-sm font-extrabold ' + meta.color + ' ml-1">' + meta.sign + formatNum(r.value) + ' <span class="text-[11px]">' + meta.unit + '</span></span>' +
+            '<button type="button" onclick="editRecord(' + r.id + ')" class="w-7 h-7 rounded-full bg-gray-100 text-gray-600 hover:bg-green-50 hover:text-green-700 text-xs font-bold">✏️</button>' +
+            '<button type="button" onclick="deleteRecord(' + r.id + ')" class="w-7 h-7 rounded-full bg-gray-100 text-gray-400 hover:bg-red-50 hover:text-red-600 text-xs font-bold">✕</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.page-view').forEach(function (v) { v.classList.add('hidden'); });
+      document.getElementById('view-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        if (btn.dataset.tab === tab) {
+          btn.classList.add('text-green-400');
+          btn.classList.remove('text-gray-400');
+        } else {
+          btn.classList.remove('text-green-400');
+          btn.classList.add('text-gray-400');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openAddModal(defaultType) {
+      document.getElementById('edit-id').value = '';
+      document.getElementById('modal-title').textContent = 'إضافة حركة جديدة';
+      document.getElementById('rec-type').value = defaultType || 'leave';
+      document.getElementById('rec-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('rec-value').value = '';
+      document.getElementById('rec-note').value = '';
+      toggleFormFields();
+      const modal = document.getElementById('add-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function editRecord(id) {
+      const r = records.find(function (item) { return item.id === id; });
+      if (!r) return;
+      document.getElementById('edit-id').value = String(r.id);
+      document.getElementById('modal-title').textContent = 'تعديل الحركة';
+      document.getElementById('rec-type').value = r.type;
+      document.getElementById('rec-subtype').value = r.subtype || 'إجازة أسبوعية';
+      document.getElementById('rec-date').value = r.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('rec-value').value = r.value;
+      document.getElementById('rec-note').value = r.note || '';
+      toggleFormFields();
+      const modal = document.getElementById('add-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddModal() {
+      const modal = document.getElementById('add-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleFormFields() {
+      const type = document.getElementById('rec-type').value;
+      const subtypeGroup = document.getElementById('leave-subtype-group');
+      const valueLabel = document.getElementById('value-label');
+      if (type === 'leave') {
+        subtypeGroup.classList.remove('hidden');
+        valueLabel.textContent = 'عدد الأيام';
+      } else {
+        subtypeGroup.classList.add('hidden');
+        valueLabel.textContent = 'المبلغ (ج.م)';
+      }
+    }
+
+    document.getElementById('record-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-id').value;
+      const type = document.getElementById('rec-type').value;
+      const data = {
+        id: editId ? Number(editId) : Date.now(),
+        type: type,
+        subtype: type === 'leave' ? document.getElementById('rec-subtype').value : '',
+        value: parseFloat(document.getElementById('rec-value').value) || 0,
+        date: document.getElementById('rec-date').value,
+        note: document.getElementById('rec-note').value.trim()
+      };
+      if (editId) {
+        const idx = records.findIndex(function (item) { return item.id === Number(editId); });
+        if (idx !== -1) records[idx] = data;
+      } else {
+        records.push(data);
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      closeAddModal();
+      render();
+    });
+
+    function deleteRecord(id) {
+      if (!confirm('متأكد من حذف هذه الحركة؟')) return;
+      records = records.filter(function (r) { return r.id !== id; });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      render();
+    }
+
+    function saveSalary() {
+      baseSalary = parseFloat(document.getElementById('salary-input').value) || 0;
+      localStorage.setItem(SALARY_KEY, String(baseSalary));
+      render();
+      alert('تم حفظ المرتب الأساسي بنجاح');
+    }
+
+    function clearAllData() {
+      if (!confirm('تحذير: سيتم مسح جميع الحركات المسجلة نهائياً. هل أنت متأكد؟')) return;
+      records = [];
+      localStorage.setItem(STORAGE_KEY, '[]');
+      render();
+    }
+
+    function exportCSV() {
+      if (!records.length) {
+        alert('لا توجد بيانات لتصديرها');
+        return;
+      }
+      const header = ['التاريخ', 'النوع', 'التفاصيل', 'القيمة', 'الوحدة', 'ملاحظة'];
+      const rows = records.map(function (r) {
+        const meta = typeMeta[r.type] || typeMeta.leave;
+        const safeNote = (r.note || '').replace(/"/g, '""');
+        return [r.date, meta.label, r.subtype || '-', r.value, meta.unit, '"' + safeNote + '"'].join(',');
+      });
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'work-tracker-' + new Date().toISOString().slice(0, 10) + '.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('month-filter').addEventListener('change', render);
+    document.querySelectorAll('.filter-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        activeHistoryFilter = chip.dataset.filter;
+        document.querySelectorAll('.filter-chip').forEach(function (c) {
+          c.classList.remove('bg-black', 'text-white');
+          c.classList.add('bg-white', 'text-gray-700', 'border', 'border-gray-200');
+        });
+        chip.classList.add('bg-black', 'text-white');
+        chip.classList.remove('bg-white', 'text-gray-700', 'border', 'border-gray-200');
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
+
