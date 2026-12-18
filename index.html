@@ -37,7 +37,6 @@
 </head>
 <body class="min-h-screen">
 
-  <!-- الصفحة الرئيسية -->
   <main id="view-home" class="page-view">
     <header class="hero-mesh text-white pt-12 pb-8 px-4 rounded-b-[2rem] shadow-lg">
       <div class="max-w-md mx-auto">
@@ -50,7 +49,6 @@
           </select>
         </div>
 
-        <!-- بطاقة صافي المرتب المتوقع -->
         <div class="glass-card rounded-2xl p-4">
           <div class="flex items-center justify-between mb-1">
             <span class="text-xs text-gray-300 font-semibold">صافي المرتب المتوقع</span>
@@ -63,7 +61,6 @@
           <p class="text-[11px] text-gray-400 mt-1.5">المرتب الأساسي + بدل السهر - السلف - الخصم</p>
         </div>
 
-        <!-- أزرار الإضافة السريعة -->
         <div class="grid grid-cols-2 gap-3 mt-4">
           <button type="button" onclick="openAddModal('night')" class="bg-green-600 hover:bg-green-700 active:scale-95 transition text-white font-bold text-sm py-3 rounded-xl shadow flex items-center justify-center gap-2">
             <span>🌙</span>
@@ -77,10 +74,8 @@
       </div>
     </header>
 
-    <!-- القائمة الرأسية بأيقونات دائرية -->
     <section class="max-w-md mx-auto px-4 mt-5">
       <div class="bg-white rounded-3xl shadow-sm border border-gray-100 divide-y divide-gray-100 overflow-hidden">
-        <!-- المرتب الأساسي -->
         <button type="button" onclick="switchTab('settings')" class="w-full flex items-center justify-between p-4 hover:bg-gray-50 active:bg-gray-100 transition text-right">
           <div class="flex items-center gap-3.5">
             <div class="w-12 h-12 rounded-full bg-black text-white flex items-center justify-center text-xl shadow-sm shrink-0">💰</div>
@@ -95,7 +90,6 @@
           </div>
         </button>
 
-        <!-- الإجازات -->
         <button type="button" onclick="openAddModal('leave')" class="w-full flex items-center justify-between p-4 hover:bg-gray-50 active:bg-gray-100 transition text-right">
           <div class="flex items-center gap-3.5">
             <div class="w-12 h-12 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-xl shrink-0">🏖️</div>
@@ -110,7 +104,6 @@
           </div>
         </button>
 
-        <!-- بدل السهر -->
         <button type="button" onclick="openAddModal('night')" class="w-full flex items-center justify-between p-4 hover:bg-gray-50 active:bg-gray-100 transition text-right">
           <div class="flex items-center gap-3.5">
             <div class="w-12 h-12 rounded-full bg-green-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">🌙</div>
@@ -125,7 +118,6 @@
           </div>
         </button>
 
-        <!-- السلف -->
         <button type="button" onclick="openAddModal('advance')" class="w-full flex items-center justify-between p-4 hover:bg-gray-50 active:bg-gray-100 transition text-right">
           <div class="flex items-center gap-3.5">
             <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-xl shrink-0">💸</div>
@@ -140,7 +132,6 @@
           </div>
         </button>
 
-        <!-- الخصم -->
         <button type="button" onclick="openAddModal('deduction')" class="w-full flex items-center justify-between p-4 hover:bg-gray-50 active:bg-gray-100 transition text-right">
           <div class="flex items-center gap-3.5">
             <div class="w-12 h-12 rounded-full bg-red-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">⚠️</div>
@@ -156,7 +147,6 @@
         </button>
       </div>
 
-      <!-- آخر الحركات -->
       <div class="mt-6">
         <div class="flex items-center justify-between mb-3 px-1">
           <h2 class="text-base font-extrabold text-gray-900">آخر الحركات</h2>
@@ -167,7 +157,6 @@
     </section>
   </main>
 
-  <!-- صفحة السجل الكامل -->
   <main id="view-history" class="page-view hidden max-w-md mx-auto px-4 pt-12">
     <div class="flex items-center justify-between mb-4">
       <h1 class="text-2xl font-extrabold text-gray-900">السجل الكامل</h1>
@@ -185,7 +174,6 @@
     <div id="full-list" class="space-y-2.5"></div>
   </main>
 
-  <!-- صفحة الإعدادات -->
   <main id="view-settings" class="page-view hidden max-w-md mx-auto px-4 pt-12">
     <h1 class="text-2xl font-extrabold text-gray-900 mb-5">الإعدادات</h1>
 
@@ -205,7 +193,6 @@
     </div>
   </main>
 
-  <!-- شريط التنقل السفلي العائم -->
   <nav class="fixed bottom-4 left-4 right-4 max-w-md mx-auto floating-nav rounded-2xl p-2 flex items-center justify-around z-30">
     <button type="button" data-tab="home" onclick="switchTab('home')" class="nav-btn flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-green-400">
       <span class="text-lg">🏠</span>
@@ -222,7 +209,6 @@
     </button>
   </nav>
 
-  <!-- نافذة إضافة / تعديل حركة -->
   <div id="add-modal" class="fixed inset-0 modal-backdrop hidden items-end sm:items-center justify-center z-50">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -273,8 +259,7 @@
       </form>
     </div>
   </div>
-
-  <script>
+    <script>
     const STORAGE_KEY = 'work_tracker_records_v2';
     const SALARY_KEY = 'work_tracker_salary_v1';
 
@@ -367,7 +352,7 @@
 
       const historyFiltered = activeHistoryFilter === 'all'
         ? sorted
-        : sorted.filter(function (r) { return         : sorted.filter(function (r) { return r.type === activeHistoryFilter; });
+        : sorted.filter(function (r) { return r.type === activeHistoryFilter; });
       renderList('full-list', historyFiltered);
 
       document.getElementById('salary-input').value = baseSalary || '';
@@ -546,4 +531,3 @@
   </script>
 </body>
 </html>
-
