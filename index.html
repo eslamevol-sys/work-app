@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>الشغل</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: #f4f5f7; color: #111827; padding-bottom: 96px; }
+    .hero-mesh {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(22, 163, 74, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(220, 38, 38, 0.25) 0%, transparent 45%),
+        linear-gradient(145deg, #09090b 0%, #111827 100%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .floating-nav {
+      background: rgba(10, 10, 10, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+    .modal-backdrop { background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- الصفحة الرئيسية -->
+  <main id="view-home" class="page-view">
+    <header class="hero-mesh text-white pt-6 pb-8 px-4 rounded-b-[2rem] shadow-lg">
+      <div class="max-w-md mx-auto">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <p class="text-xs text-gray-300 font-semibold">مرحباً بك في</p>
+            <h1 class="text-2xl font-extrabold tracking-tight">الشغل</h1>
+          </div>
+          <select id="month-filter" class="bg-white/10 text-white text-sm font-bold px-3 py-2 rounded-xl border border-white/15 outline-none focus:ring-2 focus:ring-green-500">
+          </select>
+        </div>
+
+        <!-- بطاقة صافي المرتب المتوقع -->
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs text-gray-300 font-semibold">صافي المرتب المتوقع</span>
+            <span id="net-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-green-500/20 text-green-300 border border-green-400/30">متوازن</span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="net-amount" class="text-3xl font-extrabold tracking-tight">0</span>
+            <span class="text-sm text-gray-300 font-semibold">ج.م</span>
+          </div>
+          <p class="text-[11px] text-gray-400 mt-1.5">المرتب الأساسي + بدل السهر - السلف - الخصم</p>
+        </div>
+
+        <!-- أزرار الإضافة السريعة -->
+        <div class="grid grid-cols-2 gap-3 mt-4">
+          <button onclick="openAddModal('night')" class="bg-green-600 hover:bg-green-700 active:scale-95 transition text-white font-bold text-sm py-3 rounded-xl shadow flex items-center justify-center gap-2">
+            <span>🌙</span>
+            <span>إضافة بدل سهر</span>
+          </button>
+          <button onclick="openAddModal('advance')" class="bg-white hover:bg-gray-100 active:scale-95 transition text-black font-bold text-sm py-3 rounded-xl shadow flex items-center justify-center gap-2">
+            <span>＋</span>
+            <span>حركة جديدة</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- القائمة الرأسية بأيقونات دائرية -->
+    <section class="max-w-md mx-auto px-4 mt-5">
+      <div class="bg-white rounded-3xl shadow-sm border border-gray-100 divide-y divide-gray-100 overflow-hidden">
+        <!-- المرتب الأساسي -->
+        <button onclick="switchTab('settings')" class="w-full flex items-center justify-between p-4 hover:bg-gray-50 active:bg-gray-100 transition text-right">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full bg-black text-white flex items-center justify-center text-xl shadow-sm shrink-0">💰</div>
+            <div>
+              <p class="text-sm font-extrabold text-gray-900">المرتب الأساسي</p>
+              <p class="text-xs text-gray-500">اضغط للتعديل في الإعدادات</p>
+            </div>
+          </div>
+          <div class="text-left">
+            <span id="sum-salary" class="text-lg font-extrabold text-black">0</span>
+            <span class="text-xs text-gray-500 block font-semibold">ج.م</span>
+          </div>
+        </button>
+
+        <!-- الإجازات -->
+        <div class="flex items-center justify-between p-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-xl shrink-0">🏖️</div>
+            <div>
+              <p class="text-sm font-extrabold text-gray-900">الإجازات والغياب</p>
+              <p class="text-xs text-gray-500">إجمالي الأيام المسجلة</p>
+            </div>
+          </div>
+          <div class="text-left">
+            <span id="sum-leave" class="text-lg font-extrabold text-green-700">0</span>
+            <span class="text-xs text-gray-500 block font-semibold">يوم</span>
+          </div>
+        </div>
+
+        <!-- بدل السهر -->
+        <div class="flex items-center justify-between p-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full bg-green-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">🌙</div>
+            <div>
+              <p class="text-sm font-extrabold text-gray-900">بدل السهر (إضافي)</p>
+              <p class="text-xs text-gray-500">يُضاف على المرتب</p>
+            </div>
+          </div>
+          <div class="text-left">
+            <span id="sum-night" class="text-lg font-extrabold text-green-600">0</span>
+            <span class="text-xs text-gray-500 block font-semibold">ج.م</span>
+          </div>
+        </div>
+
+        <!-- السلف -->
+        <div class="flex items-center justify-between p-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-xl shrink-0">💸</div>
+            <div>
+              <p class="text-sm font-extrabold text-gray-900">السلف</p>
+              <p class="text-xs text-gray-500">مبالغ مسحوبة مقدماً</p>
+            </div>
+          </div>
+          <div class="text-left">
+            <span id="sum-advance" class="text-lg font-extrabold text-red-600">0</span>
+            <span class="text-xs text-gray-500 block font-semibold">ج.م</span>
+          </div>
+        </div>
+
+        <!-- الخصم -->
+        <div class="flex items-center justify-between p-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full bg-red-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">⚠️</div>
+            <div>
+              <p class="text-sm font-extrabold text-gray-900">الخصومات</p>
+              <p class="text-xs text-gray-500">جزاءات أو خصم مباشر</p>
+            </div>
+          </div>
+          <div class="text-left">
+            <span id="sum-deduction" class="text-lg font-extrabold text-red-600">0</span>
+            <span class="text-xs text-gray-500 block font-semibold">ج.م</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- آخر الحركات -->
+      <div class="mt-6">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h2 class="text-base font-extrabold text-gray-900">آخر الحركات</h2>
+          <button onclick="switchTab('history')" class="text-xs font-bold text-green-700 hover:underline">عرض الكل</button>
+        </div>
+        <div id="recent-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- صفحة السجل الكامل -->
+  <main id="view-history" class="page-view hidden max-w-md mx-auto px-4 pt-6">
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="text-2xl font-extrabold text-gray-900">السجل الكامل</h1>
+      <button onclick="exportCSV()" class="bg-black text-white text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-gray-800 active:scale-95 transition">تصدير CSV</button>
+    </div>
+
+    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+      <button data-filter="all" class="filter-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold bg-black text-white">الكل</button>
+      <button data-filter="leave" class="filter-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold bg-white text-gray-700 border border-gray-200">إجازات</button>
+      <button data-filter="night" class="filter-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold bg-white text-gray-700 border border-gray-200">بدل سهر</button>
+      <button data-filter="advance" class="filter-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold bg-white text-gray-700 border border-gray-200">سلف</button>
+      <button data-filter="deduction" class="filter-chip shrink-0 px-4 py-1.5 rounded-full text-xs font-bold bg-white text-gray-700 border border-gray-200">خصم</button>
+    </div>
+
+    <div id="full-list" class="space-y-2.5"></div>
+  </main>
+
+  <!-- صفحة الإعدادات -->
+  <main id="view-settings" class="page-view hidden max-w-md mx-auto px-4 pt-6">
+    <h1 class="text-2xl font-extrabold text-gray-900 mb-5">الإعدادات</h1>
+
+    <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 mb-4">
+      <label class="block text-sm font-extrabold text-gray-900 mb-1">المرتب الأساسي (ج.م)</label>
+      <p class="text-xs text-gray-500 mb-3">يُحفظ تلقائياً على جهازك ويُحسب منه صافي المرتب المتوقع.</p>
+      <div class="flex gap-2">
+        <input id="salary-input" type="number" min="0" step="any" placeholder="مثال: 6000" class="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-base font-bold outline-none focus:border-green-600" />
+        <button onclick="saveSalary()" class="bg-green-600 hover:bg-green-700 active:scale-95 transition text-white font-bold px-5 rounded-xl">حفظ</button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-3">
+      <h2 class="text-sm font-extrabold text-gray-900">إدارة البيانات</h2>
+      <button onclick="exportCSV()" class="w-full bg-black text-white font-bold py-3 rounded-xl text-sm active:scale-95 transition">تصدير السجل إلى Excel (CSV)</button>
+      <button onclick="clearAllData()" class="w-full bg-red-50 text-red-600 border border-red-200 font-bold py-3 rounded-xl text-sm active:scale-95 transition">مسح جميع الحركات</button>
+    </div>
+  </main>
+
+  <!-- شريط التنقل السفلي العائم -->
+  <nav class="fixed bottom-4 left-4 right-4 max-w-md mx-auto floating-nav rounded-2xl p-2 flex items-center justify-around z-30">
+    <button data-tab="home" onclick="switchTab('home')" class="nav-btn flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-green-400">
+      <span class="text-lg">🏠</span>
+      <span class="text-[11px] font-bold">الرئيسية</span>
+    </button>
+    <button onclick="openAddModal('leave')" class="w-12 h-12 -mt-6 rounded-full bg-green-600 text-white text-2xl font-bold shadow-lg border-4 border-black flex items-center justify-center active:scale-95 transition">＋</button>
+    <button data-tab="history" onclick="switchTab('history')" class="nav-btn flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-gray-400">
+      <span class="text-lg">📋</span>
+      <span class="text-[11px] font-bold">السجل</span>
+    </button>
+    <button data-tab="settings" onclick="switchTab('settings')" class="nav-btn flex-1 py-2 rounded-xl flex flex-col items-center gap-0.5 text-gray-400">
+      <span class="text-lg">⚙️</span>
+      <span class="text-[11px] font-bold">الإعدادات</span>
+    </button>
+  </nav>
+
+  <!-- نافذة إضافة حركة -->
+  <div id="add-modal" class="fixed inset-0 modal-backdrop hidden items-end sm:items-center justify-center z-50">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-extrabold text-gray-900">إضافة حركة جديدة</h2>
+        <button onclick="closeAddModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold">✕</button>
+      </div>
+
+      <form id="record-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1.5">نوع الحركة</label>
+          <select id="rec-type" onchange="toggleFormFields()" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 text-sm font-bold outline-none focus:border-green-600">
+            <option value="leave">إجازة 🏖️</option>
+            <option value="night">بدل سهر (إضافي) 🌙</option>
+            <option value="advance">سلفة 💸</option>
+            <option value="deduction">خصم ⚠️</option>
+          </select>
+        </div>
+
+        <div id="leave-subtype-group">
+          <label class="block text-xs font-bold text-gray-700 mb-1.5">نوع الإجازة</label>
+          <select id="rec-subtype" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 text-sm font-bold outline-none focus:border-green-600">
+            <option value="إجازة أسبوعية">إجازة أسبوعية</option>
+            <option value="إجازة سنوية">إجازة سنوية</option>
+            <option value="إجازة بدل">إجازة بدل</option>
+            <option value="غياب">غياب</option>
+            <option value="إجازة مرضي">إجازة مرضي</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="value-label" class="block text-xs font-bold text-gray-700 mb-1.5">عدد الأيام</label>
+            <input id="rec-value" type="number" min="0.5" step="any" required placeholder="1" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 text-sm font-bold outline-none focus:border-green-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5">التاريخ</label>
+            <input id="rec-date" type="date" required class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 text-sm font-bold outline-none focus:border-green-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1.5">ملاحظة (اختياري)</label>
+          <input id="rec-note" type="text" placeholder="اكتب أي تفاصيل..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-3 text-sm outline-none focus:border-green-600" />
+        </div>
+
+        <button type="submit" class="w-full bg-black hover:bg-gray-900 active:scale-95 transition text-white font-extrabold py-3.5 rounded-xl text-sm shadow">حفظ الحركة</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'work_tracker_records_v2';
+    const SALARY_KEY = 'work_tracker_salary_v1';
+
+    let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let baseSalary = parseFloat(localStorage.getItem(SALARY_KEY) || '0') || 0;
+    let activeHistoryFilter = 'all';
+
+    const typeMeta = {
+      leave: { label: 'إجازة', icon: '🏖️', unit: 'يوم', color: 'text-green-700', bg: 'bg-green-100', sign: '' },
+      night: { label: 'بدل سهر', icon: '🌙', unit: 'ج.م', color: 'text-green-600', bg: 'bg-green-100', sign: '+' },
+      advance: { label: 'سلفة', icon: '💸', unit: 'ج.م', color: 'text-red-600', bg: 'bg-red-100', sign: '-' },
+      deduction: { label: 'خصم', icon: '⚠️', unit: 'ج.م', color: 'text-red-600', bg: 'bg-red-100', sign: '-' }
+    };
+
+    function formatNum(n) {
+      return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
+
+    function getCurrentMonthKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function populateMonths() {
+      const select = document.getElementById('month-filter');
+      const months = new Set([getCurrentMonthKey()]);
+      records.forEach(r => { if (r.date) months.add(r.date.slice(0, 7)); });
+      const sorted = Array.from(months).sort().reverse();
+      const prev = select.value;
+      select.innerHTML = `<option value="all" class="text-black">كل الشهور</option>` +
+        sorted.map(m => `<option value="${m}" class="text-black">${m}</option>`).join('');
+      select.value = sorted.includes(prev) || prev === 'all' ? prev : getCurrentMonthKey();
+    }
+
+    function getFilteredByMonth() {
+      const m = document.getElementById('month-filter').value;
+      if (m === 'all') return records;
+      return records.filter(r => (r.date || '').startsWith(m));
+    }
+
+    function render() {
+      populateMonths();
+      const list = getFilteredByMonth();
+
+      let leaveSum = 0, nightSum = 0, advSum = 0, dedSum = 0;
+      list.forEach(r => {
+        const val = parseFloat(r.value) || 0;
+        if (r.type === 'leave') leaveSum += val;
+        if (r.type === 'night') nightSum += val;
+        if (r.type === 'advance') advSum += val;
+        if (r.type === 'deduction') dedSum += val;
+      });
+
+      const netSalary = baseSalary + nightSum - advSum - dedSum;
+
+      document.getElementById('sum-salary').textContent = formatNum(baseSalary);
+      document.getElementById('sum-leave').textContent = formatNum(leaveSum);
+      document.getElementById('sum-night').textContent = formatNum(nightSum);
+      document.getElementById('sum-advance').textContent = formatNum(advSum);
+      document.getElementById('sum-deduction').textContent = formatNum(dedSum);
+      document.getElementById('net-amount').textContent = formatNum(netSalary);
+
+      const badge = document.getElementById('net-badge');
+      const diff = nightSum - advSum - dedSum;
+      if (diff > 0) {
+        badge.textContent = `لك زيادة +${formatNum(diff)}`;
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-green-500/20 text-green-300 border border-green-400/30';
+      } else if (diff < 0) {
+        badge.textContent = `مخصوم ${formatNum(diff)}`;
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-400/30';
+      } else {
+        badge.textContent = 'متوازن';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-gray-200 border border-white/20';
+      }
+
+      const sorted = [...list].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id - a.id);
+      renderList('recent-list', sorted.slice(0, 4));
+
+      const historyFiltered = activeHistoryFilter === 'all'
+        ? sorted
+        : sorted.filter(r => r.type === activeHistoryFilter);
+      renderList('full-list', historyFiltered);
+
+      document.getElementById('salary-input').value = baseSalary || '';
+    }
+
+    function renderList(containerId, items) {
+      const el = document.getElementById(containerId);
+      if (!items.length) {
+        el.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-gray-400 text-sm border border-gray-100">لا توجد حركات مسجلة</div>`;
+        return;
+      }
+      el.innerHTML = items.map(r => {
+        const meta = typeMeta[r.type] || typeMeta.leave;
+        const title = r.type === 'leave' && r.subtype ? r.subtype : meta.label;
+        return `
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 flex items-center justify-between">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-full ${meta.bg} flex items-center justify-center text-lg shrink-0">${meta.icon}</div>
+              <div class="min-w-0">
+                <p class="text-sm font-extrabold text-gray-900 truncate">${title}</p>
+    
